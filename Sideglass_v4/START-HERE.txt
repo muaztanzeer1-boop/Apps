@@ -1,0 +1,74 @@
+SIDEGLASS 4   |   Windows x64
+Extract this ZIP and open Sideglass.exe. Exit old versions first.
+Keep your existing virtual driver. No phone app is required.
+
+1  Choose your screen
+Press Win + P and choose Extend. If the second monitor is missing, open
+Virtual Driver Control, verify the driver is online and set the virtual
+display count to one. Click Refresh. Choose Extend desktop in Sideglass.
+The display number can change when Windows reconnects it.
+If the extra screen is 800 x 600, try Widescreen before starting.
+Confirm the change within 15 seconds or Sideglass requests the old mode.
+The button only offers resolutions Windows reports as available.
+Keep the laptop as main. Use Win + Shift + Arrow to move a window.
+
+2  Choose the connection
+Wi-Fi: use the same trusted private network on both devices.
+USB: plug in a data cable, unlock Android, and enable USB tethering in
+Settings > Connections > Mobile Hotspot and Tethering, or search Settings
+for USB tethering. Press Refresh in Sideglass and select the newly added
+USB or Ethernet address. Avoid VirtualBox and Hyper-V. Tethering may share
+your mobile data with Windows. A charge-only cable will not work.
+If Windows Firewall asks, allow only a trusted private connection.
+Some tablets lack tethering. Others restrict access to tethered devices.
+If unavailable, use Wi-Fi or the optional ADB method below.
+
+3  Start and scan
+Choose Lossless / Native for text. Select Touch & drag for control, then Start
+sharing. Scan the new QR code, or enter the exact http:// address and code.
+Switching from Wi-Fi to USB requires a new session and a fresh scan.
+Use your normal browser instead of an in-app preview. Turn the device
+sideways, then tap Full screen at the top. Browser support varies.
+The controls fade to a small Menu button. Tap Menu to bring them back.
+Tap Fit to cycle between Fit (no cropping), Fill (crop edges), Stretch
+(no borders, proportions change). Fit keeps the taskbar visible.
+Touch with one finger to click or drag, hold for right-click, scroll
+with two fingers. This maps to one shared Windows mouse pointer.
+
+4  Read small text
+Lossless / Native is the default. It sends the original desktop pixels
+as PNG even on a slow connection. Check Menu on the phone for actual
+stream dimensions and format. Full screen removes browser controls.
+Fit may shrink the desktop. Tap Zoom to cycle between 1:1, 150%, 200%
+and the original view. On small screens 1:1 maps one desktop pixel to
+one physical device pixel at normal browser scaling. Zoom skips levels
+that would shrink the fitted screen. When zoomed, swipe with two fingers
+to pan instead of scrolling. Tap Fit to reset zoom and change sizing.
+
+For larger Windows text while seeing the entire desktop, select only
+the extended screen in Windows display settings. Try 150% Scale at
+1920 x 1080. For a 1600 x 720 phone, 1280 x 720 at 100% also fits well.
+Avoid Stretch for reading because it can distort text.
+
+5  Performance
+The browser receives PNG updates for changed regions over WebSocket
+or full PNG frames on older browsers. It does not reduce PNG quality.
+Lossless mode may be slower for videos or scrolling. Switch to Sharp
+for motion, or Light for the lowest load. JPEG modes are adaptive.
+Use a trusted network only. The session is unencrypted. Keep the QR private.
+Stop sharing when finished. No audio or mobile keyboard forwarding.
+
+Optional wired alternative for experienced Android users
+If you already use Google's Android platform tools on a trusted laptop
+and your device supports USB debugging and adb reverse, authorize the
+USB connection, choose Local only (ADB) in Sideglass and start sharing.
+On the laptop run adb reverse tcp:8765 tcp:8765
+Open http://127.0.0.1:8765/ on Android. Substitute the actual port everywhere.
+After use run adb reverse --remove tcp:8765 and turn USB debugging off.
+This is optional and requires no Android app. ADB is not bundled.
+
+Unsigned build. Source/compile.cmd rebuilds with Windows .NET Framework 4.x.
+Source/verify.py runs local tests with Node 24, Python, requests, OpenCV,
+NumPy and Pillow. Run tests from Source after building. patch-check.cs
+is an optional standalone test (compile for x64).
+Run python verify.py --native for the lossless tests.

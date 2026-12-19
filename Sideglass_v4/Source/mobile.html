@@ -1,0 +1,99 @@
+﻿<!doctype html><html><head><meta name="viewport" content="width=device-width,viewport-fit=cover,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Sideglass</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#081421;color:#edf6ff;font:16px Arial,sans-serif;text-align:center;overflow:hidden}main{width:90%;max-width:360px;margin:10vh auto}h1{font-size:32px;letter-spacing:-1px}b{color:#63e6ca}input,button{border:0;border-radius:9px;padding:12px;background:#20334a;color:white;font:inherit;margin:3px}input{width:95%;letter-spacing:5px;text-align:center}main button{width:95%;background:#63e6ca;color:#081421;font-weight:bold}p{color:#a4bcd1;line-height:1.55}#v{display:none;position:absolute;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#bar{position:fixed;right:4px;top:4px;display:none;font-size:13px;background:#081421e6;border-radius:10px}#bar button{padding:9px}#menu{display:none}#msg{position:fixed;left:0;bottom:0;width:100%;background:#152942;font-size:14px}
+body{background:#0c232a;color:#f9fcfb;font-family:'Segoe UI',Arial,sans-serif}main{background:#14323b;border-radius:24px;padding:22px 16px;margin:7vh auto}h1{margin:5px auto 22px}input{font:24px monospace;background:#0c232a;border:1px solid #45626a}main button{font-weight:600;margin-top:12px;padding:15px}#error{font-size:13px;margin:14px 10px}#bar{background:#0c232a;border-radius:14px;opacity:.78}#bar button{background:#18424a}#toggle{color:#91fddd}#msg{background:#14414b;line-height:2}body{overflow:auto} @media(max-height:420px){main{margin:1vh auto;padding:6px}h1,p{margin:4px auto}}
+#picture,#surface{width:100%;height:100%;display:none;pointer-events:none}#bar{right:6px;top:6px;right:calc(6px + env(safe-area-inset-right));top:calc(6px + env(safe-area-inset-top));opacity:.96;font-size:14px;max-width:98%;transition:opacity .18s}#bar button{margin:2px;padding:10px 12px}#bar #full{background:#78efd0;color:#07343c;font-weight:bold}#bar.quiet{opacity:.35}#bar.quiet #full,#bar.quiet #scale{display:none}#msg{pointer-events:none}#menu{text-align:right}#v{position:fixed}
+#bar.quiet #zoom{display:none}#details{padding:9px 12px;color:#93f4de;font-size:13px} @media(max-width:420px){#bar button{font-size:13px;padding:10px 7px}} </style></head><body>
+<main id="join"><h1><b>▣</b> Sideglass</h1><p>Enter the code on your laptop.</p><form id="form"><input id="pin" type="tel" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="00000000"><button>Connect</button></form><p id="error">Use a trusted connection. This local stream is unencrypted.</p></main>
+<div id="v"><canvas id="surface"></canvas><img id="picture" draggable="false" alt=""></div>
+<div id="bar"><button id="full">Full screen</button><button id="scale">Fit</button><button id="zoom">Zoom</button><button id="toggle">Menu</button><div id="menu"><div id="details"></div><button id="mode">Compatibility</button><button id="quit">Leave</button></div></div><div id="msg"></div>
+<script>
+function el(id){return document.getElementById(id)}
+var v=el('v'),token='',ratio,control=false,compat=false,count=0,run=0;
+function post(path,data,cb){var x=new XMLHttpRequest();x.open('POST','/'+path,true);x.timeout=4000;x.setRequestHeader('X-Sideglass','1');x.onload=function(){cb(x.status,x.responseText)};x.onerror=x.ontimeout=function(){cb(0,'')};x.send(data)}
+var png=false,zoom=0,panX=0,panY=0,dragX,dragY,sourceW,sourceH,scaleMode=0,ws=null,screenEl=document.documentElement,surface=el('surface'),img=el('picture'),msgTimer,hideTimer;
+function message(s){clearTimeout(msgTimer);el('msg').innerText=s;msgTimer=setTimeout(function(){el('msg').innerText=''},4500)}
+function fit(){
+ var w=innerWidth,h=innerHeight;
+ if(scaleMode!==2){w=(scaleMode===0?Math.min:Math.max)(w,h*ratio);h=w/ratio}
+ var dpr=window.devicePixelRatio||1;
+ if(zoom){var z=zoom===1?1:zoom===2?1.5:2;w=sourceW*z/dpr;h=sourceH*z/dpr}
+ var mx=Math.max(0,(w-innerWidth)/2),my=Math.max(0,(h-innerHeight)/2);
+ panX=Math.max(-mx,Math.min(mx,panX));panY=Math.max(-my,Math.min(my,panY));
+ var left=Math.round(((innerWidth-w)/2+panX)*dpr)/dpr,top=Math.round(((innerHeight-h)/2+panY)*dpr)/dpr;
+ v.style.cssText='display:block;width:'+w+'px;height:'+h+'px;left:' +left+'px;top:' +top+'px';
+}
+window.onresize=function(){if(token)fit()};
+function isFull(){return document.fullscreenElement||document.webkitFullscreenElement||document.mozFullScreenElement||document.webkitIsFullScreen}
+function wake(){clearTimeout(hideTimer);el('bar').className='';if(isFull())hideTimer=setTimeout(function(){el('menu').style.display='none';el('bar').className='quiet'},4000)}
+function changed(){el('full').innerText=isFull()?'Exit full screen':'Full screen';wake();if(token){fit();setTimeout(fit,250)}}
+function denied(){message('Full screen unavailable. Open this address in Chrome or Samsung Internet and tap Full screen.')}
+function fullscreen(){
+ var leave=isFull(),d=leave?document:screenEl;
+ var f=leave?(document.exitFullscreen||document.webkitExitFullscreen||document.mozCancelFullScreen):(d.requestFullscreen||d.webkitRequestFullscreen||d.webkitRequestFullScreen||d.mozRequestFullScreen);
+ if(!f){denied();return}
+ try{var req=f.call(d);if(req&&req.catch)req.catch(denied)}catch(err){denied()}
+}
+if(document.addEventListener){['fullscreenchange','webkitfullscreenchange','mozfullscreenchange'].forEach(function(name){document.addEventListener(name,changed)});document.addEventListener('fullscreenerror',denied)}
+el('zoom').onclick=function(){
+ zoom=(zoom+1)%4;
+ var dpr=window.devicePixelRatio||1;
+ while(zoom&&[0,1,1.5,2][zoom]*sourceW<=Math.min(innerWidth,innerHeight*ratio)*dpr&&zoom<3)zoom++;
+ if(!zoom){panX=panY=0}
+ this.innerText=['Zoom','1:1','150%','200%'][zoom];fit();wake();
+ message(zoom?'Pan with two fingers. Tap the zoom level to cycle.':'Whole view restored');
+};
+el('scale').onclick=function(){zoom=panX=panY=0;el('zoom').innerText='Zoom';scaleMode=(scaleMode+1)%3;fit();this.innerText=['Fit','Fill','Stretch'][scaleMode];message(['Fit • Entire desktop','Fill • Edges cropped','Stretch • Entire desktop, adjusted proportions'][scaleMode]);wake()};
+function stream(){
+ var id=++run;if(ws){ws.onclose=ws.onerror=null;ws.close();ws=null}
+ img.onload=img.onerror=null;if(img.removeAttribute)img.removeAttribute('src');
+ function classic(){
+ if(id!==run)return;
+ surface.style.display='none';img.style.display='block';
+ img.onerror=function(){if(id!==run)return;if(!compat){compat=true;stream()}else message('Stream stopped. Refresh to reconnect.')};
+ el('mode').innerText=compat?'Fast mode':'Compatibility';
+ function next(){if(id===run)img.src='/'+token+'/still?'+(++count)}
+ img.onload=compat?function(){setTimeout(next,12)}:null;if(compat||png){img.onload=function(){setTimeout(next,12)};next()}else img.src='/'+token+'/live?'+(++count)}
+ if(compat||!window.WebSocket||!window.Uint8Array||!window.Blob||!window.URL||!URL.createObjectURL||!surface.getContext){classic();return}
+ var ctx=surface.getContext('2d'),socket,failed=false;
+ function fallback(){if(failed||id!==run)return;failed=true;if(socket)socket.close();classic()}
+ try{socket=ws=new WebSocket('ws://'+location.host+'/'+token+'/fast');socket.binaryType='arraybuffer'}catch(e){fallback();return}
+ el('mode').innerText='Compatibility';img.style.display='none';surface.style.display='block';
+ function more(){if(id===run&&!failed&&socket.readyState===1)socket.send(new Uint8Array([1]).buffer)}
+ socket.onopen=more;socket.onerror=socket.onclose=fallback;
+ socket.onmessage=function(e){
+ if(id!==run||failed)return;
+ var a=new DataView(e.data),w=a.getUint16(0),h=a.getUint16(2),x=a.getUint16(4),y=a.getUint16(6);
+ if(surface.width!==w||surface.height!==h){surface.width=w;surface.height=h}
+ if(a.byteLength===8){more();return}
+ var blob=new Blob([new Uint8Array(e.data,8)],{type:png?'image/png':'image/jpeg'});
+ function paint(b){if(id===run&&!failed){ctx.drawImage(b,x,y);more()}if(b.close)b.close()}
+ if(window.createImageBitmap){createImageBitmap(blob).then(paint,fallback)}
+ else{var pic=new Image(),url=URL.createObjectURL(blob);pic.onload=function(){URL.revokeObjectURL(url);paint(pic)};pic.onerror=function(){URL.revokeObjectURL(url);fallback()};pic.src=url}
+ };
+}
+
+el('form').onsubmit=function(e){e.preventDefault();post('join',el('pin').value,function(s,r){if(s!==200){el('error').innerText=s===429?'Wait a minute before retrying.':'Check the laptop code and connection.';return}
+var a=r.split(' ');document.body.style.overflow='hidden';document.body.style.background='#050b0d';token=a[0];ratio=+a[1]/+a[2];control=a[3]==='1';png=a[4]==='png';sourceW=+(a[5]||a[1]);sourceH=Math.floor(sourceW*a[2]/a[1]);el('details').innerText=sourceW+' × '+sourceH+(png?' · Lossless PNG':' · JPEG');el('join').style.display='none';el('bar').style.display='block';fit();stream();message(control?'Tap to click · Hold for right-click · Two fingers scroll':'View only')})};
+el('toggle').onclick=function(){wake();var m=el('menu');m.style.display=m.style.display==='block'?'none':'block'};
+el('quit').onclick=function(){location.replace(location.pathname)};
+el('mode').onclick=function(){compat=!compat;stream()};
+el('full').onclick=fullscreen;
+var q=[],busy=false;
+function pump(){if(!busy&&q.length){busy=true;post(token+'/input',q.shift(),function(s){busy=false;if(s!==200){q=[];el('msg').innerText='Control unavailable. Check the laptop.'}else pump()})}}
+function send(k,p){if(!control)return;var r=v.getBoundingClientRect(),m=k+' '+Math.round(10000*(p.clientX-r.left)/r.width)+' '+Math.round(10000*(p.clientY-r.top)/r.height);if(k==='m'&&q.length&&q[q.length-1].charAt(0)==='m')q.pop();q.push(m);pump()}
+var start,last,drag=false,scroll=false,when,y;
+function down(p){start=last=p;drag=scroll=false;when=Date.now()}
+function move(p){if(!start||scroll)return;last=p;if(!drag&&Math.abs(p.clientX-start.clientX)+Math.abs(p.clientY-start.clientY)>7){drag=true;send('d',start)}if(drag)send('m',p)}
+function up(cancel){if(!start)return;if(drag)send('u',last);else if(!scroll&&!cancel)send(Date.now()-when>550?'r':'c',start);start=null}
+v.ontouchstart=function(e){e.preventDefault();if(e.touches.length===1)down(e.touches[0]);else{up(true);scroll=true;dragX=e.touches[0].clientX;dragY=y=e.touches[0].clientY}};
+v.ontouchmove=function(e){e.preventDefault();var p=e.touches[0];if(scroll){if(zoom&&e.touches.length>1){panX+=p.clientX-dragX;panY+=p.clientY-dragY;dragX=p.clientX;dragY=p.clientY;fit();return}if(e.touches.length>1&&Math.abs(p.clientY-y)>17){send(p.clientY>y?'a':'b',p);y=p.clientY}}else move(p)};
+v.ontouchend=function(e){e.preventDefault();up(false)};v.ontouchcancel=window.onblur=function(){up(true)};
+v.oncontextmenu=function(e){e.preventDefault()};v.onmousedown=function(e){e.preventDefault();if(e.button===2)send('r',e);else down(e)};window.onmousemove=move;window.onmouseup=function(){up(false)};v.onwheel=function(e){send(e.deltaY<0?'a':'b',e)};
+var code=location.hash.slice(1);
+if(/^\d{8}$/.test(code)){
+ try{history.replaceState(null,'',location.pathname)}catch(err){location.hash=''}
+ el('pin').value=code;el('error').innerText='Connecting to your laptop…';
+ el('form').onsubmit({preventDefault:function(){}});
+}
+</script></body></html>
