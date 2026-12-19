@@ -1,0 +1,12 @@
+{
+  "name": "orbit-desktop",
+  "productName": "Orbit",
+  "version": "0.3.0",
+  "description": "Orbit for Windows",
+  "author": "Orbit contributors",
+  "main": "src/main.js",
+  "license": "MIT",
+  "dependencies": {
+    "@napi-rs/lzma": "^1.5.3"
+  }
+}

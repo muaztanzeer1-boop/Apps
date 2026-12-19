@@ -1,0 +1,75 @@
+:root{--brand:#3349e5;--brand-dark:#1f33c4;--brand-2:#586efa;--brand-soft:#e5ebff;--text:#121935;--muted:#525f7b;--bg:white;--line:#d5dced;--rail:clamp(166px,20vw,228px)}
+body{font-family:"Segoe UI",sans-serif;background:white;color:var(--text)}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid #5768fd;outline-offset:2px}
+[hidden]{display:none!important}
+#rail{position:absolute;inset:0 auto 0 0;width:var(--rail);display:flex;flex-direction:column;padding:0 10px 20px;background:linear-gradient(145deg,#edf1ff,#e5ebfa);border-right:1px solid #e2e8f4}
+.orbitBrand{display:flex;align-items:center;gap:13px;font-weight:700;font-size:29px;letter-spacing:-1px;height:106px;padding-left:12px;-webkit-app-region:drag}
+.orbitBrand img{width:51px;height:51px}
+#rail nav{margin-top:11px}
+#rail button,.orbitHealth{border:none;display:flex;align-items:center;gap:14px;width:100%;background:none;color:#182147;font-size:16px;padding:14px 17px;text-align:left;border-radius:10px;margin:3px 0}
+#rail button:hover{background:#dde4fe}
+#rail button[aria-pressed=true]{color:#2236d4;background:#d1dbff;font-weight:600}
+.railBottom{margin-top:auto;border-top:1px solid #d3daee;padding-top:8px}
+.orbitHealth{font-size:13px;gap:10px;padding:10px 13px 0}
+#engineTag{color:#273556;background:transparent;border:none;padding:0;font-size:13px;line-height:1.4;font-weight:500}
+#statusDot{width:10px;height:10px;flex:none}
+#orbitMain{height:100vh;padding:0 26px 18px;margin-left:var(--rail);background:linear-gradient(180deg,#f8faff,white 105px)}
+.dragZone{height:46px;flex:none;-webkit-app-region:drag}
+.orbitHeading,.orbitTools,.orbitSearch,.switchView,#btnInstall,#dropInstall,.orbitCard .launchOrbit,.favorite,.switchView button{display:flex;align-items:center}
+.orbitHeading,.orbitTools{justify-content:space-between;gap:15px;flex:none}
+.orbitHeading h1{font-size:34px;letter-spacing:-1.35px;margin:0;font-weight:700}
+#btnInstall{background:linear-gradient(115deg,#4159f9,#2b33da);border:none;gap:9px;padding:12px 19px;font-size:16px;font-weight:600;border-radius:10px;color:white;box-shadow:0 3px 9px #263ee21e}
+#btnInstall:hover{filter:brightness(1.1)}
+.orbitTools{margin:18px 0 21px}
+.orbitSearch,.switchView{height:44px;border:1px solid #c8d1e5;border-radius:10px;color:#536282;background:#fff}
+.orbitSearch{flex:1;gap:10px;padding:0 14px}
+.orbitSearch:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px #e9edff}
+#search{flex:1;border:none;box-shadow:none;outline:0;padding:0;font-size:15px;background:transparent;color:var(--text)}
+.switchView{padding:3px}
+.switchView button,.favorite{border:0;justify-content:center;background:transparent;color:inherit;border-radius:7px;width:44px;height:36px}
+.switchView button[aria-pressed=true]{color:#253ee1;background:#e2e8ff}
+#content{padding:2px 2px 6px;overflow:auto;min-height:0;flex:1}
+#grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#grid .orbitCard{border:1px solid #ced6e8;border-radius:16px;padding:0 15px 14px;min-width:0;box-shadow:0 2px 4px #27365f09;background:white;transition:border-color .14s,box-shadow .14s;transform:none}
+#grid .orbitCard:is(:hover,:focus-within,[data-running=true]){border-color:#3856ff;box-shadow:0 0 0 1px #3856ff}
+.orbitCard[data-running=true]:before{content:"";background:#19bb71;border-radius:50%;width:11px;height:11px;position:absolute;top:15px;left:15px;pointer-events:none}
+.orbitCard .launchOrbit{width:100%;min-width:0;flex-direction:column;justify-content:center;gap:10px;padding:23px 0 13px;background:none;border:0;color:#111735}
+.appArt,.appArt img,.appArt .letter{width:clamp(60px,11vh,100px);height:clamp(60px,11vh,100px);object-fit:contain}
+.appArt .letter{display:grid;place-items:center;font-size:34px;font-weight:600;color:#3143c8;background:linear-gradient(135deg,#dce6ff,#e8e6ff);border-radius:24%}
+.launchOrbit strong{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;letter-spacing:-.3px}
+.favorite{position:absolute;right:4px;top:4px;width:35px;color:#64718b}
+.favorite:hover{background:#edf0ff;color:#3249df}
+.favorite[aria-pressed=true] svg{color:#3448e1;fill:currentColor}
+.pick{position:relative;width:100%;display:flex;align-items:center}
+.pick svg{position:absolute;left:10px;pointer-events:none;width:17px}
+.pick select{border:1px solid #ccd3e5;border-radius:8px;padding:7px 5px 7px 34px;width:100%;background:white;color:#18203e;font:14px "Segoe UI";cursor:pointer}
+.pick select:hover{border-color:#687ef7}
+#grid.rows{grid-template-columns:1fr;gap:9px}
+#grid.rows .card{flex-direction:row;padding:9px 50px 9px 20px;gap:10px}
+.rows .launchOrbit{flex-direction:row;justify-content:start;padding:0;gap:15px}
+.rows .launchOrbit strong{font-size:16px}
+.rows .appArt,.rows .appArt img,.rows .letter{width:43px;height:43px;font-size:19px}
+.rows .pick{width:155px;flex:none}
+.rows .favorite{top:calc(50% - 18px);right:9px}
+.rows .orbitCard[data-running=true]:before{left:6px;top:calc(50% - 4px);width:8px;height:8px}
+#dropInstall{flex:none;justify-content:center;gap:10px;margin-top:12px;height:43px;background:#eef1fa;color:#465475;border:0;border-radius:10px;font-size:15px}
+#dropInstall:hover{background:#e1e7ff}
+#empty{height:100%;justify-content:center}
+#envChip:not([hidden]){align-self:center;margin-top:6px}
+#updateGroup,.about-qrs{display:none!important}
+.set-nav-item.active,.set-nav-item[aria-selected=true]{background:#e6ebff!important;color:#2d42d9!important}
+.btn.primary{background:#3548e3!important;color:white}
+@media(min-width:1350px){#grid:not(.rows){grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-height:690px){.orbitTools{margin:10px 0 12px}.orbitHeading h1{font-size:27px}.orbitCard .launchOrbit{padding:13px 0 8px;gap:6px}#grid{gap:10px}#grid .orbitCard{padding-bottom:10px}.launchOrbit strong{font-size:16px}#dropInstall{height:35px;margin-top:7px}#orbitMain{padding-bottom:10px}}
+@media(max-width:940px){#orbitMain{padding-left:15px;padding-right:15px}#grid .orbitCard{padding-left:9px;padding-right:9px}.pick select{font-size:13px}}
+
+.field:has(#btnUninstall){display:none!important}
+#engineTag{cursor:pointer}
+@media(min-height:715px) and (min-width:940px){
+ #grid:not(.rows) .orbitCard{padding:0 17px 17px}
+ #grid:not(.rows) .launchOrbit{padding:clamp(27px,4vh,45px) 0 17px;gap:12px}
+ #grid:not(.rows) .appArt,#grid:not(.rows) .appArt img,#grid:not(.rows) .letter{width:clamp(82px,12vh,108px);height:clamp(82px,12vh,108px)}
+ #grid:not(.rows) .launchOrbit strong{font-size:20px}
+ .orbitHeading{padding-top:7px}.orbitTools{margin:22px 0 25px}
+}
